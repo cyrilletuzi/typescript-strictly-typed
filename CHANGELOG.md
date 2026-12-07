@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.37.1 (2026-12-07)
+
+- Update dependencies to fix a security issue in `minimatch`
+
 ## 3.37.0 (2026-11-23)
 
 - feat: add `typescript/no-unsafe-class-instance-assignment` in Oxlint
