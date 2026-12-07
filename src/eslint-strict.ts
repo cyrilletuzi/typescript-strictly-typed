@@ -258,7 +258,7 @@ function normalizeConfigToArray(config?: string | readonly string[]): string[] {
  * Enable strict ESLint rules
  * {@link https://github.com/typescript-eslint/typescript-eslint/tree/master/packages/eslint-plugin}
  *
- * @param cwd Working directory path
+ * @param cwd - Working directory path
  *
  * @returns A boolean for success or failure
  */

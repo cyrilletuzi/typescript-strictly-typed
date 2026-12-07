@@ -12,7 +12,7 @@ import { enableTypescriptStrict } from "./typescript-strict.js";
  * - Oxlint rules
  * - Angular compiler (if `angular.json` is detected)
  *
- * @param cwd Working directory path
+ * @param cwd - Working directory path
  */
 export async function typescriptStrictlyTyped(cwd: string): Promise<void> {
 

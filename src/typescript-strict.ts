@@ -25,7 +25,7 @@ interface TSConfig {
  * Enable strict TypeScript compiler options
  * {@link https://www.typescriptlang.org/docs/handbook/compiler-options.html}
  *
- * @param cwd Working directory path
+ * @param cwd - Working directory path
  *
  * @returns A boolean for success or failure
  */

@@ -20,8 +20,8 @@ export interface Config<ConfigType> {
 /**
  * Search the config file of a tool
  *
- * @param cwd Working directory path
- * @param files List of possible config file names
+ * @param cwd - Working directory path
+ * @param files - List of possible config file names
  *
  * @returns The first config file found, or `null`
  */
@@ -55,8 +55,8 @@ export function getSource(cwd: string, file: string): string {
 /**
  * Get the config of a tool
  *
- * @param cwd Working directory path
- * @param file Config file name. Allowed format: `.json`, `.yaml`/`.yml` and `.js`
+ * @param cwd - Working directory path
+ * @param file - Config file name. Allowed format: `.json`, `.yaml`/`.yml` and `.js`
  *
  * @returns The config in raw (string) and JSON formats, or `null`
  */
@@ -115,9 +115,9 @@ export async function getConfig<ConfigType>(cwd: string, file: string): Promise<
 /**
  * Write config file on disk
  *
- * @param cwd Working directory path
- * @param file Config file name. Allowed format: `.json` and `.yaml`/`.yml`
- * @param config The file content
+ * @param cwd - Working directory path
+ * @param file - Config file name. Allowed format: `.json` and `.yaml`/`.yml`
+ * @param config - The file content
  *
  * @returns A boolean for success or failure
  */
@@ -190,9 +190,9 @@ export function modifyJSON(
 /**
  * Check a dependency version
  *
- * @param cwd Working directory path
- * @param name Dependency name to check
- * @param wantedVersion Wanted version, eg. `>=2.1.0`
+ * @param cwd - Working directory path
+ * @param name - Dependency name to check
+ * @param wantedVersion - Wanted version, eg. `>=2.1.0`
  * @returns A boolean telling if the dependency is installed in the wanted version
  */
 export function checkDependencyVersion(cwd: string, name: string, wantedVersion: string): boolean {
@@ -224,8 +224,8 @@ export function checkDependencyVersion(cwd: string, name: string, wantedVersion:
 /**
  * Check if dependency is installed
  *
- * @param cwd Working directory path
- * @param name Dependency name to check
+ * @param cwd - Working directory path
+ * @param name - Dependency name to check
  * @returns A boolean telling if the dependency is installed
  */
 export function dependencyExists(cwd: string, name: string): boolean {
@@ -256,8 +256,8 @@ export function dependencyExists(cwd: string, name: string): boolean {
 /**
  * Check the TypeScript ESLint version version (legacy or new package)
  *
- * @param cwd Working directory path
- * @param wantedVersion Wanted version, eg. `>=2.1.0`
+ * @param cwd - Working directory path
+ * @param wantedVersion - Wanted version, eg. `>=2.1.0`
  * @returns A boolean telling if the wanted version of TypeScript ESLint is installed
  */
 export function checkTypescriptEslintVersion(cwd: string, wantedVersion: string): boolean {
@@ -273,8 +273,8 @@ export function isAngularESLint(cwd: string): boolean {
 /**
  * Check the Angular ESLint version (legacy or new package)
  *
- * @param cwd Working directory path
- * @param wantedVersion Wanted version, eg. `>=2.1.0`
+ * @param cwd - Working directory path
+ * @param wantedVersion - Wanted version, eg. `>=2.1.0`
  * @returns A boolean telling if the wanted version of Angular ESLint is installed
  */
 export function checkAngularEslintVersion(cwd: string, wantedVersion: string): boolean {

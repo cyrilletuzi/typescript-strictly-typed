@@ -198,7 +198,7 @@ function addRulesConfig(
  * Enable strict Oxlint rules
  * {@link https://oxc.rs/docs/guide/usage/linter/rules.html}
  *
- * @param cwd Working directory path
+ * @param cwd - Working directory path
  *
  * @returns A boolean for success or failure
  */
