@@ -108,17 +108,12 @@ export function enableESLintFlatStrict(cwd: string): boolean {
     const fileContent = getSource(cwd, fileName);
 
     // oxlint-disable-next-line prefer-named-capture-group
-    const quoteMatch = /import .* from (['"])/u.exec(fileContent);
-    const quote = quoteMatch?.[1] ?? `"`;
-
-    // oxlint-disable-next-line prefer-named-capture-group
     const spacesMatch = /defineConfig\(.*\r?\n( +)/u.exec(fileContent);
     // oxlint-disable-next-line no-magic-numbers -- No need to store the value here
     const spaces = spacesMatch?.[1]?.length ?? 2;
 
     const project = new Project({
       manipulationSettings: {
-        quoteKind: quote === "'" ? QuoteKind.Single : QuoteKind.Double,
         // oxlint-disable-next-line no-magic-numbers -- No need to store the value here
         indentationText: spaces === 4 ? IndentationText.FourSpaces : IndentationText.TwoSpaces,
       },
@@ -129,6 +124,10 @@ export function enableESLintFlatStrict(cwd: string): boolean {
     });
 
     const source = project.createSourceFile(filePath, fileContent);
+
+    /* The first string is generally an `import` or a `require()`, so it reflects the user style */
+    const quote = source.getFirstDescendantByKind(SyntaxKind.StringLiteral)?.getQuoteKind() ?? QuoteKind.Double;
+    project.manipulationSettings.set({ quoteKind: quote });
 
     const isCommonJS: boolean = (fileContent.includes("require(") || /require ?['"]/u.exec(fileContent) !== null);
 

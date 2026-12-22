@@ -1,10 +1,13 @@
 # Changelog
 
+## 3.38.1 (2026-12-22)
+
+- fix: spaces management in ESLint flat config
+
 ## 3.38.0 (2026-12-22)
 
 - feat: add `@typescript-eslint/no-unsafe-operand`
 - fix: keep user quotes on existing rules in ESLint flat config
-- fix: spaces management in ESLint flat config
 
 ## 3.37.1 (2026-12-07)
 
