@@ -20,8 +20,8 @@ function getEslintRules(cwd: string): Record<string, string> {
     ...(checkTypescriptEslintVersion(cwd, ">=6.19.0") ? { "@typescript-eslint/no-array-delete": `"error"` } : {}),
     "@typescript-eslint/no-base-to-string": `"error"`,
     ...(checkTypescriptEslintVersion(cwd, ">=7.15.0") ? { "@typescript-eslint/no-empty-object-type": `["error", {
-    allowInterfaces: "with-single-extends",
-  }]` } : {}),
+  allowInterfaces: "with-single-extends",
+}]` } : {}),
     "@typescript-eslint/no-explicit-any": `"error"`,
     ...(checkTypescriptEslintVersion(cwd, ">=8.70.0") ? { "@typescript-eslint/no-generated-empty-object-type": `"error"` } : {}),
     "@typescript-eslint/no-implied-eval": `"error"`,
@@ -44,24 +44,24 @@ function getEslintRules(cwd: string): Record<string, string> {
     "@typescript-eslint/prefer-optional-chain": `"error"`,
     "@typescript-eslint/require-array-sort-compare": `"error"`,
     "@typescript-eslint/restrict-plus-operands": `["error", {
-    allowAny: false,
-    allowBoolean: false,
-    allowNullish: false,
-    allowNumberAndString: false,
-    allowRegExp: false,
-  }]`,
+  allowAny: false,
+  allowBoolean: false,
+  allowNullish: false,
+  allowNumberAndString: false,
+  allowRegExp: false,
+}]`,
     "@typescript-eslint/restrict-template-expressions": `["error", {
-    allow: [],
-    allowAny: false,
-    allowBoolean: false,
-    allowNullish: false,
-    allowNumber: false,
-    allowRegExp: false,
-  }]`,
+  allow: [],
+  allowAny: false,
+  allowBoolean: false,
+  allowNullish: false,
+  allowNumber: false,
+  allowRegExp: false,
+}]`,
     "@typescript-eslint/strict-boolean-expressions": `["error", {
-    allowNumber: false,
-    allowString: false,
-  }]`,
+  allowNumber: false,
+  allowString: false,
+}]`,
     ...(checkTypescriptEslintVersion(cwd, ">=8.53.0") ? { "@typescript-eslint/strict-void-return": `"error"` } : {}),
     "@typescript-eslint/unbound-method": `"error"`,
     "@typescript-eslint/use-unknown-in-catch-callback-variable": `"error"`,
@@ -85,6 +85,12 @@ function getProperty(
     objectLiteralExpression.getProperty(`'${propertyName}'`);
 }
 
+function formatRuleConfig(ruleConfig: string, quote: string, spaces: number): string {
+  return ruleConfig
+    .replaceAll('"', quote)
+    .replaceAll(/ {2}/gu, "".padStart(spaces));
+}
+
 export function enableESLintFlatStrict(cwd: string): boolean {
 
   const fileName = findConfig(cwd, ["eslint.config.mjs", "eslint.config.js"]);
@@ -105,7 +111,7 @@ export function enableESLintFlatStrict(cwd: string): boolean {
     const quote = quoteMatch?.[1] ?? `"`;
 
     // oxlint-disable-next-line prefer-named-capture-group
-    const spacesMatch = /defineConfig\(.*\n(\s)+/u.exec(fileContent);
+    const spacesMatch = /defineConfig\(.*\r?\n( +)/u.exec(fileContent);
     // oxlint-disable-next-line no-magic-numbers -- No need to store the value here
     const spaces = spacesMatch?.[1]?.length ?? 2;
 
@@ -241,25 +247,14 @@ export function enableESLintFlatStrict(cwd: string): boolean {
 
     for (const [ruleName, ruleErrorConfig] of Object.entries(getEslintRules(cwd))) {
 
-      const ruleProperty = getProperty(rulesObject, ruleName);
+      const ruleProperty = getProperty(rulesObject, ruleName) ?? rulesObject.addProperty({
+        kind: StructureKind.PropertyAssignment,
+        name: `${quote}${ruleName}${quote}`,
+        initializer: "undefined",
+      });
 
-      if (ruleProperty) {
-        ruleProperty.getLastChild()?.replaceWithText(ruleErrorConfig.replaceAll('"', quote));
-      } else {
-
-        const name = `${quote}${ruleName}${quote}`;
-        const spacesReplaceValue = "".padStart(spaces);
-        const initializer = ruleErrorConfig
-          .replaceAll('"', quote)
-          .replaceAll(/\s{2}/gu, spacesReplaceValue);
-
-        rulesObject.addProperty({
-          kind: StructureKind.PropertyAssignment,
-          name,
-          initializer,
-        });
-
-      }
+      /* Set separately, as `addProperty()` adds an extra indentation level to multi-line values */
+      ruleProperty.getLastChild()?.replaceWithText(formatRuleConfig(ruleErrorConfig, quote, spaces));
 
     }
 
@@ -284,25 +279,14 @@ export function enableESLintFlatStrict(cwd: string): boolean {
           for (const ruleName of angularTemplateRulesNames) {
 
             const ruleErrorConfig = `"error"`;
-            const ruleProperty = getProperty(angularRulesObject, ruleName);
+            const ruleProperty = getProperty(angularRulesObject, ruleName) ?? angularRulesObject.addProperty({
+              kind: StructureKind.PropertyAssignment,
+              name: `${quote}${ruleName}${quote}`,
+              initializer: "undefined",
+            });
 
-            if (ruleProperty) {
-              ruleProperty.getLastChild()?.replaceWithText(ruleErrorConfig.replaceAll('"', quote));
-            } else {
-
-              const name = `${quote}${ruleName}${quote}`;
-              const spacesReplaceValue = "".padStart(spaces);
-              const initializer = ruleErrorConfig
-                .replaceAll('"', quote)
-                .replaceAll(/\s{2}/gu, spacesReplaceValue);
-
-              angularRulesObject.addProperty({
-                kind: StructureKind.PropertyAssignment,
-                name,
-                initializer,
-              });
-
-            }
+            /* Set separately, as `addProperty()` adds an extra indentation level to multi-line values */
+            ruleProperty.getLastChild()?.replaceWithText(formatRuleConfig(ruleErrorConfig, quote, spaces));
 
           }
 
