@@ -244,7 +244,7 @@ export function enableESLintFlatStrict(cwd: string): boolean {
       const ruleProperty = getProperty(rulesObject, ruleName);
 
       if (ruleProperty) {
-        ruleProperty.getLastChild()?.replaceWithText(ruleErrorConfig);
+        ruleProperty.getLastChild()?.replaceWithText(ruleErrorConfig.replaceAll('"', quote));
       } else {
 
         const name = `${quote}${ruleName}${quote}`;
@@ -287,7 +287,7 @@ export function enableESLintFlatStrict(cwd: string): boolean {
             const ruleProperty = getProperty(angularRulesObject, ruleName);
 
             if (ruleProperty) {
-              ruleProperty.getLastChild()?.replaceWithText(ruleErrorConfig);
+              ruleProperty.getLastChild()?.replaceWithText(ruleErrorConfig.replaceAll('"', quote));
             } else {
 
               const name = `${quote}${ruleName}${quote}`;
