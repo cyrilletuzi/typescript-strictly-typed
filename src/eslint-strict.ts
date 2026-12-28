@@ -137,18 +137,10 @@ function addTSConfig(
     }]);
   }
 
-  if (Array.isArray(rules?.["@typescript-eslint/no-explicit-any"])) {
-
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Type is lost by Array.isArray()
-    const ruleValue = rules["@typescript-eslint/no-explicit-any"] as readonly [ESLintErrorLevel, {
-      readonly fixToUnknown?: boolean;
-    }?];
-
-    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any", 0], ["error", (ruleValue[1]?.fixToUnknown === undefined ? {} : { fixToUnknown: ruleValue[1].fixToUnknown })]);
-
-  } else {
-    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any"], "error");
-  }
+  const noExplicitAnyRule = rules?.["@typescript-eslint/no-explicit-any"];
+  /* Only affects the automatic fix, so the user choice is kept */
+  const fixToUnknown = typeof noExplicitAnyRule === "object" ? noExplicitAnyRule[1]?.fixToUnknown : undefined;
+  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any"], fixToUnknown === undefined ? "error" : ["error", { fixToUnknown }]);
 
   if (checkTypescriptEslintVersion(cwd, ">=8.70.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-generated-empty-object-type"], "error");

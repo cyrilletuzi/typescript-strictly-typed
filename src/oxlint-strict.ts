@@ -106,18 +106,10 @@ function addRulesConfig(
     allowInterfaces: "with-single-extends",
   }]);
 
-  if (Array.isArray(rules?.["typescript/no-explicit-any"])) {
-
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Array.isArray() loses the type
-    const ruleValue = rules["typescript/no-explicit-any"] as readonly [OxlintErrorLevel, {
-      readonly fixToUnknown?: boolean;
-    }?];
-
-    config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-explicit-any", 0], ["deny", (ruleValue[1]?.fixToUnknown === undefined ? {} : { fixToUnknown: ruleValue[1].fixToUnknown })]);
-
-  } else {
-    config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-explicit-any"], "deny");
-  }
+  const noExplicitAnyRule = rules?.["typescript/no-explicit-any"];
+  /* Only affects the automatic fix, so the user choice is kept */
+  const fixToUnknown = typeof noExplicitAnyRule === "object" ? noExplicitAnyRule[1]?.fixToUnknown : undefined;
+  config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-explicit-any"], fixToUnknown === undefined ? "deny" : ["deny", { fixToUnknown }]);
 
   if (checkDependencyVersion(cwd, "oxlint", ">=1.86.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-generated-empty-object-type"], "deny");

@@ -274,6 +274,14 @@ export function enableESLintFlatStrict(cwd: string): boolean {
 
     const eslintRules = getEslintRules(cwd);
 
+    /* Only affects the automatic fix, so the user choice is kept */
+    const fixToUnknown = getRuleOption(rulesObject, "@typescript-eslint/no-explicit-any", "fixToUnknown");
+    if (fixToUnknown !== undefined) {
+      eslintRules["@typescript-eslint/no-explicit-any"] = `["error", {
+  fixToUnknown: ${fixToUnknown},
+}]`;
+    }
+
     /* Stylistic option, so the user choice is kept */
     const checkIfStatements = getRuleOption(rulesObject, "@typescript-eslint/prefer-optional-chain", "checkIfStatements");
     if (checkIfStatements !== undefined) {
