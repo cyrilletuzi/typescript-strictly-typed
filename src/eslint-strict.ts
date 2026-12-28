@@ -57,7 +57,9 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-wrapper-object-types"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-for-of"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-nullish-coalescing"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
-  readonly "@typescript-eslint/prefer-optional-chain"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
+  readonly "@typescript-eslint/prefer-optional-chain"?: ESLintErrorLevel | readonly [ESLintErrorLevel, {
+    readonly checkIfStatements?: boolean;
+  }?];
   readonly "@typescript-eslint/require-array-sort-compare"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-plus-operands"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-template-expressions"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -198,7 +200,10 @@ function addTSConfig(
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-nullish-coalescing"], "error");
 
-  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-optional-chain"], "error");
+  const preferOptionalChainRule = rules?.["@typescript-eslint/prefer-optional-chain"];
+  /* Stylistic option, so the user choice is kept */
+  const checkIfStatements = typeof preferOptionalChainRule === "object" ? preferOptionalChainRule[1]?.checkIfStatements : undefined;
+  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-optional-chain"], checkIfStatements === undefined ? "error" : ["error", { checkIfStatements }]);
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/require-array-sort-compare"], "error");
 

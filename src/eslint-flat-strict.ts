@@ -19,7 +19,8 @@ function getEslintRules(cwd: string): Record<string, string> {
     "@typescript-eslint/no-array-constructor": `"error"`,
     ...(checkTypescriptEslintVersion(cwd, ">=6.19.0") ? { "@typescript-eslint/no-array-delete": `"error"` } : {}),
     "@typescript-eslint/no-base-to-string": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=7.15.0") ? { "@typescript-eslint/no-empty-object-type": `["error", {
+    ...(checkTypescriptEslintVersion(cwd, ">=7.15.0") ? {
+      "@typescript-eslint/no-empty-object-type": `["error", {
   allowInterfaces: "with-single-extends",
 }]` } : {}),
     "@typescript-eslint/no-explicit-any": `"error"`,
@@ -84,6 +85,32 @@ function getProperty(
   return objectLiteralExpression.getProperty(propertyName) ??
     objectLiteralExpression.getProperty(`"${propertyName}"`) ??
     objectLiteralExpression.getProperty(`'${propertyName}'`);
+}
+
+/**
+ * Get the source text of an option already set by the user on a rule, eg. `true` in `["error", { someOption: true }]`
+ *
+ * @param rulesObject - AST object containing the rules
+ * @param ruleName - Rule name
+ * @param optionName - Option name
+ *
+ * @returns The source text of the option value, or `undefined` if not set
+ */
+function getRuleOption(
+  // oxlint-disable-next-line typescript/prefer-readonly-parameter-types
+  rulesObject: ObjectLiteralExpression,
+  ruleName: string,
+  optionName: string,
+): string | undefined {
+  const optionsObject = getProperty(rulesObject, ruleName)
+    ?.getLastChildByKind(SyntaxKind.ArrayLiteralExpression)
+    ?.getElements()[1]
+    ?.asKind(SyntaxKind.ObjectLiteralExpression);
+
+  return optionsObject && getProperty(optionsObject, optionName)
+    ?.asKind(SyntaxKind.PropertyAssignment)
+    ?.getInitializer()
+    ?.getText();
 }
 
 function formatRuleConfig(ruleConfig: string, quote: string, spaces: number): string {
@@ -245,7 +272,17 @@ export function enableESLintFlatStrict(cwd: string): boolean {
 
     }
 
-    for (const [ruleName, ruleErrorConfig] of Object.entries(getEslintRules(cwd))) {
+    const eslintRules = getEslintRules(cwd);
+
+    /* Stylistic option, so the user choice is kept */
+    const checkIfStatements = getRuleOption(rulesObject, "@typescript-eslint/prefer-optional-chain", "checkIfStatements");
+    if (checkIfStatements !== undefined) {
+      eslintRules["@typescript-eslint/prefer-optional-chain"] = `["error", {
+  checkIfStatements: ${checkIfStatements},
+}]`;
+    }
+
+    for (const [ruleName, ruleErrorConfig] of Object.entries(eslintRules)) {
 
       const ruleProperty = getProperty(rulesObject, ruleName) ?? rulesObject.addProperty({
         kind: StructureKind.PropertyAssignment,

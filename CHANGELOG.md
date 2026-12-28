@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat: keep the `checkIfStatements` option of `@typescript-eslint/prefer-optional-chain` if already set by the user in ESLint
+
 ## 3.38.1 (2026-12-22)
 
 - fix: spaces management in ESLint flat config
