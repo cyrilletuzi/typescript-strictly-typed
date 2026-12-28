@@ -1,6 +1,7 @@
 import type { JSONPath } from "jsonc-parser";
 import { checkDependencyVersion, type Config, dependencyExists, findConfig, getConfig, modifyJSON, saveConfig } from "./config-utils.js";
 import { logInfo, logWarning } from "./log-utils.js";
+import { restorePreservedOptions } from "./preserved-options.js";
 
 type OxlintErrorLevel = "error" | "warn" | "off" | "deny" | "allow";
 
@@ -19,9 +20,7 @@ interface OxlintRules {
   readonly "typescript/no-array-delete"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-base-to-string"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-empty-object-type"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
-  readonly "typescript/no-explicit-any"?: OxlintErrorLevel | readonly [OxlintErrorLevel, {
-    readonly fixToUnknown?: boolean;
-  }?];
+  readonly "typescript/no-explicit-any"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   // V1.86
   readonly "typescript/no-generated-empty-object-type"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-implied-eval"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
@@ -106,18 +105,7 @@ function addRulesConfig(
     allowInterfaces: "with-single-extends",
   }]);
 
-  if (Array.isArray(rules?.["typescript/no-explicit-any"])) {
-
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Array.isArray() loses the type
-    const ruleValue = rules["typescript/no-explicit-any"] as readonly [OxlintErrorLevel, {
-      readonly fixToUnknown?: boolean;
-    }?];
-
-    config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-explicit-any", 0], ["deny", (ruleValue[1]?.fixToUnknown === undefined ? {} : { fixToUnknown: ruleValue[1].fixToUnknown })]);
-
-  } else {
-    config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-explicit-any"], "deny");
-  }
+  config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-explicit-any"], "deny");
 
   if (checkDependencyVersion(cwd, "oxlint", ">=1.86.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-generated-empty-object-type"], "deny");
@@ -191,6 +179,8 @@ function addRulesConfig(
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/unbound-method"], "deny");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/use-unknown-in-catch-callback-variable"], "deny");
+
+  config.raw = restorePreservedOptions(config.raw, [...path, "rules"], rules, "deny");
 
 }
 

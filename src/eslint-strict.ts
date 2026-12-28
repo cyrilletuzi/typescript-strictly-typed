@@ -2,6 +2,7 @@ import type { JSONPath } from "jsonc-parser";
 import { type Config, checkAngularEslintVersion, checkTypescriptEslintVersion, dependencyExists, findConfig, getConfig, getSource, isAngularESLint, modifyJSON, saveConfig } from "./config-utils.js";
 import { enableESLintFlatStrict } from "./eslint-flat-strict.js";
 import { logInfo, logWarning } from "./log-utils.js";
+import { restorePreservedOptions } from "./preserved-options.js";
 
 type ESLintErrorLevel = "error" | "warn" | "off";
 
@@ -24,9 +25,7 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-base-to-string"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended
   readonly "@typescript-eslint/no-empty-object-type"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
-  readonly "@typescript-eslint/no-explicit-any"?: ESLintErrorLevel | readonly [ESLintErrorLevel, {
-    readonly fixToUnknown?: boolean;
-  }?];
+  readonly "@typescript-eslint/no-explicit-any"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/no-generated-empty-object-type"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended-type-checked
   readonly "@typescript-eslint/no-implied-eval"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -135,18 +134,7 @@ function addTSConfig(
     }]);
   }
 
-  if (Array.isArray(rules?.["@typescript-eslint/no-explicit-any"])) {
-
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Type is lost by Array.isArray()
-    const ruleValue = rules["@typescript-eslint/no-explicit-any"] as readonly [ESLintErrorLevel, {
-      readonly fixToUnknown?: boolean;
-    }?];
-
-    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any", 0], ["error", (ruleValue[1]?.fixToUnknown === undefined ? {} : { fixToUnknown: ruleValue[1].fixToUnknown })]);
-
-  } else {
-    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any"], "error");
-  }
+  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any"], "error");
 
   if (checkTypescriptEslintVersion(cwd, ">=8.70.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-generated-empty-object-type"], "error");
@@ -231,6 +219,8 @@ function addTSConfig(
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/unbound-method"], "error");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/use-unknown-in-catch-callback-variable"], "error");
+
+  config.raw = restorePreservedOptions(config.raw, [...path, "rules"], rules, "error");
 
 }
 
