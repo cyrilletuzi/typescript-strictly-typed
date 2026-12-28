@@ -46,9 +46,16 @@ function getEslintRules(cwd: string): Record<string, RuleConfig> {
     ...(checkTypescriptEslintVersion(cwd, ">=8.15.0") ? { "@typescript-eslint/no-unsafe-type-assertion": "error" } : {}),
     "@typescript-eslint/no-unsafe-unary-minus": "error",
     ...(checkTypescriptEslintVersion(cwd, ">=8.0.0") ? { "@typescript-eslint/no-wrapper-object-types": "error" } : {}),
+    ...(checkTypescriptEslintVersion(cwd, ">=7.4.0") ? {
+      "@typescript-eslint/only-throw-error": ["error", {
+        allowThrowingAny: false,
+        allowThrowingUnknown: false,
+      }],
+    } : {}),
     "@typescript-eslint/prefer-for-of": "error",
     "@typescript-eslint/prefer-nullish-coalescing": "error",
     "@typescript-eslint/prefer-optional-chain": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=6.19.0") ? { "@typescript-eslint/prefer-promise-reject-errors": "error" } : {}),
     "@typescript-eslint/require-array-sort-compare": "error",
     "@typescript-eslint/restrict-plus-operands": ["error", {
       allowAny: false,

@@ -54,6 +54,9 @@ const preservedOptions: Readonly<Record<string, Readonly<Record<string, OptionCh
     /* Can be a list of allowed types, which is stricter than the default `true` */
     allowInGenericTypeArguments: (value) => value === false || Array.isArray(value),
   },
+  "only-throw-error": {
+    allowRethrowing: isFalse,
+  },
   "prefer-nullish-coalescing": {
     ignoreConditionalTests: isFalse,
   },
