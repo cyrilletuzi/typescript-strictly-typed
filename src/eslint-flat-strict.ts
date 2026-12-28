@@ -77,7 +77,9 @@ function getEslintRules(cwd: string): Record<string, RuleConfig> {
       allowString: false,
     }],
     ...(checkTypescriptEslintVersion(cwd, ">=8.53.0") ? { "@typescript-eslint/strict-void-return": "error" } : {}),
-    "@typescript-eslint/unbound-method": "error",
+    "@typescript-eslint/unbound-method": checkTypescriptEslintVersion(cwd, ">=8.78.0") ? ["error", {
+      checkImplementations: true,
+    }] : "error",
     "@typescript-eslint/use-unknown-in-catch-callback-variable": "error",
   };
 }

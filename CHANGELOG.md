@@ -5,6 +5,7 @@
 - feat: add `@typescript-eslint/no-unsafe-never`
 - feat: add `@typescript-eslint/only-throw-error` (disallowing `any` and `unknown`)
 - feat: add `@typescript-eslint/prefer-promise-reject-errors`
+- feat: stricter `@typescript-eslint/unbound-method` options in ESLint (enable `checkImplementations`)
 - feat: when a rule is already configured, preserve the user options which are stricter than the ones set by this tool, or which do not affect type safety (options lowering type safety are still overridden)
 
 ## 3.38.1 (2026-12-22)
