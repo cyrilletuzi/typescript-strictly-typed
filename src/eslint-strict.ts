@@ -236,7 +236,9 @@ function addTSConfig(
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/strict-void-return"], "error");
   }
 
-  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/unbound-method"], "error");
+  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/unbound-method"], checkTypescriptEslintVersion(cwd, ">=8.78.0") ? ["error", {
+    checkImplementations: true,
+  }] : "error");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/use-unknown-in-catch-callback-variable"], "error");
 
