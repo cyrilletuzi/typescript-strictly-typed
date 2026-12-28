@@ -63,14 +63,17 @@ It modifies these configurations:
   - `@typescript-eslint/no-unsafe-enum-assignment`
   - `@typescript-eslint/no-unsafe-function-type`
   - `@typescript-eslint/no-unsafe-member-access`
+  - `@typescript-eslint/no-unsafe-never`
   - `@typescript-eslint/no-unsafe-operand`
   - `@typescript-eslint/no-unsafe-return`
   - `@typescript-eslint/no-unsafe-type-assertion`
   - `@typescript-eslint/no-unsafe-unary-minus`
   - `@typescript-eslint/no-wrapper-object-types`
+  - `@typescript-eslint/only-throw-error`
   - `@typescript-eslint/prefer-for-of`
   - `@typescript-eslint/prefer-nullish-coalescing`
   - `@typescript-eslint/prefer-optional-chain`
+  - `@typescript-eslint/prefer-promise-reject-errors`
   - `@typescript-eslint/require-array-sort-compare`
   - `@typescript-eslint/restrict-plus-operands`
   - `@typescript-eslint/restrict-template-expressions`

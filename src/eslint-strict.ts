@@ -46,6 +46,7 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-unsafe-function-type"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended-type-checked
   readonly "@typescript-eslint/no-unsafe-member-access"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
+  readonly "@typescript-eslint/no-unsafe-never"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/no-unsafe-operand"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended-type-checked
   readonly "@typescript-eslint/no-unsafe-return"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -54,9 +55,13 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-unsafe-unary-minus"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended
   readonly "@typescript-eslint/no-wrapper-object-types"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
+  // In recommended-type-checked
+  readonly "@typescript-eslint/only-throw-error"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-for-of"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-nullish-coalescing"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-optional-chain"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
+  // In recommended-type-checked
+  readonly "@typescript-eslint/prefer-promise-reject-errors"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/require-array-sort-compare"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-plus-operands"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-template-expressions"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -166,6 +171,10 @@ function addTSConfig(
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-unsafe-member-access"], "error");
 
+  if (checkTypescriptEslintVersion(cwd, ">=8.78.0")) {
+    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-unsafe-never"], "error");
+  }
+
   if (checkTypescriptEslintVersion(cwd, ">=8.77.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-unsafe-operand"], "error");
   }
@@ -182,11 +191,22 @@ function addTSConfig(
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-wrapper-object-types"], "error");
   }
 
+  if (checkTypescriptEslintVersion(cwd, ">=7.4.0")) {
+    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/only-throw-error"], ["error", {
+      allowThrowingAny: false,
+      allowThrowingUnknown: false,
+    }]);
+  }
+
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-for-of"], "error");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-nullish-coalescing"], "error");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-optional-chain"], "error");
+
+  if (checkTypescriptEslintVersion(cwd, ">=6.19.0")) {
+    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-promise-reject-errors"], "error");
+  }
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/require-array-sort-compare"], "error");
 

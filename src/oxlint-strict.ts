@@ -33,6 +33,7 @@ interface OxlintRules {
   readonly "typescript/prefer-nullish-coalescing"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   // V.1.39
   readonly "typescript/prefer-optional-chain"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
+  readonly "typescript/prefer-promise-reject-errors"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/use-unknown-in-catch-callback-variable"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-non-null-assertion"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-unsafe-argument"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
@@ -49,6 +50,7 @@ interface OxlintRules {
   readonly "typescript/no-unsafe-type-assertion"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-unsafe-unary-minus"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/no-wrapper-object-types"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
+  readonly "typescript/only-throw-error"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/require-array-sort-compare"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   readonly "typescript/restrict-plus-operands"?: OxlintErrorLevel | readonly [OxlintErrorLevel, unknown?];
   // Enabled by default
@@ -144,11 +146,18 @@ function addRulesConfig(
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/no-wrapper-object-types"], "deny");
 
+  config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/only-throw-error"], ["deny", {
+    allowThrowingAny: false,
+    allowThrowingUnknown: false,
+  }]);
+
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/prefer-for-of"], "deny");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/prefer-nullish-coalescing"], "deny");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/prefer-optional-chain"], "deny");
+
+  config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/prefer-promise-reject-errors"], "deny");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "typescript/require-array-sort-compare"], "deny");
 
