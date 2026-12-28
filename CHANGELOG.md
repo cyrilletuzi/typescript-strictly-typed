@@ -2,9 +2,7 @@
 
 ## Unreleased
 
-- feat: keep the `checkIfStatements` option of `@typescript-eslint/prefer-optional-chain` if already set by the user in ESLint
-- fix: invalid configuration generated for `no-explicit-any` when the rule was already set with an array, in Oxlint and ESLint JSON config
-- fix: keep the `fixToUnknown` option of `@typescript-eslint/no-explicit-any` if already set by the user in ESLint flat config
+- feat: when a rule is already configured, preserve the user options which are stricter than the ones set by this tool, or which do not affect type safety (options lowering type safety are still overridden)
 
 ## 3.38.1 (2026-12-22)
 

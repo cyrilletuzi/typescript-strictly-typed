@@ -2,6 +2,7 @@ import type { JSONPath } from "jsonc-parser";
 import { type Config, checkAngularEslintVersion, checkTypescriptEslintVersion, dependencyExists, findConfig, getConfig, getSource, isAngularESLint, modifyJSON, saveConfig } from "./config-utils.js";
 import { enableESLintFlatStrict } from "./eslint-flat-strict.js";
 import { logInfo, logWarning } from "./log-utils.js";
+import { restorePreservedOptions } from "./preserved-options.js";
 
 type ESLintErrorLevel = "error" | "warn" | "off";
 
@@ -24,9 +25,7 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-base-to-string"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended
   readonly "@typescript-eslint/no-empty-object-type"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
-  readonly "@typescript-eslint/no-explicit-any"?: ESLintErrorLevel | readonly [ESLintErrorLevel, {
-    readonly fixToUnknown?: boolean;
-  }?];
+  readonly "@typescript-eslint/no-explicit-any"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/no-generated-empty-object-type"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended-type-checked
   readonly "@typescript-eslint/no-implied-eval"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -57,9 +56,7 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-wrapper-object-types"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-for-of"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/prefer-nullish-coalescing"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
-  readonly "@typescript-eslint/prefer-optional-chain"?: ESLintErrorLevel | readonly [ESLintErrorLevel, {
-    readonly checkIfStatements?: boolean;
-  }?];
+  readonly "@typescript-eslint/prefer-optional-chain"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/require-array-sort-compare"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-plus-operands"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-template-expressions"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -137,10 +134,7 @@ function addTSConfig(
     }]);
   }
 
-  const noExplicitAnyRule = rules?.["@typescript-eslint/no-explicit-any"];
-  /* Only affects the automatic fix, so the user choice is kept */
-  const fixToUnknown = typeof noExplicitAnyRule === "object" ? noExplicitAnyRule[1]?.fixToUnknown : undefined;
-  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any"], fixToUnknown === undefined ? "error" : ["error", { fixToUnknown }]);
+  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-explicit-any"], "error");
 
   if (checkTypescriptEslintVersion(cwd, ">=8.70.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-generated-empty-object-type"], "error");
@@ -192,10 +186,7 @@ function addTSConfig(
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-nullish-coalescing"], "error");
 
-  const preferOptionalChainRule = rules?.["@typescript-eslint/prefer-optional-chain"];
-  /* Stylistic option, so the user choice is kept */
-  const checkIfStatements = typeof preferOptionalChainRule === "object" ? preferOptionalChainRule[1]?.checkIfStatements : undefined;
-  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-optional-chain"], checkIfStatements === undefined ? "error" : ["error", { checkIfStatements }]);
+  config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/prefer-optional-chain"], "error");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/require-array-sort-compare"], "error");
 
@@ -228,6 +219,8 @@ function addTSConfig(
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/unbound-method"], "error");
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/use-unknown-in-catch-callback-variable"], "error");
+
+  config.raw = restorePreservedOptions(config.raw, [...path, "rules"], rules, "error");
 
 }
 

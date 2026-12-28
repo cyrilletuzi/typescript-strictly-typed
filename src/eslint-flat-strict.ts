@@ -1,72 +1,76 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { IndentationText, type ObjectLiteralElementLike, type ObjectLiteralExpression, Project, QuoteKind, ScriptTarget, StructureKind, SyntaxKind } from "ts-morph";
+import { IndentationText, type ObjectLiteralElementLike, type ObjectLiteralExpression, Node, Project, QuoteKind, ScriptTarget, StructureKind, SyntaxKind } from "ts-morph";
 import { checkAngularEslintVersion, checkTypescriptEslintVersion, dependencyExists, findConfig, getSource, isAngularESLint } from "./config-utils.js";
 import { logWarning } from "./log-utils.js";
+import { getPreservedOptions } from "./preserved-options.js";
 
-function getEslintRules(cwd: string): Record<string, string> {
+type RuleConfig = "error" | readonly ["error", Readonly<Record<string, unknown>>];
+
+function getEslintRules(cwd: string): Record<string, RuleConfig> {
   return {
-    "eqeqeq": `"error"`,
-    "no-eval": `"error"`,
-    "no-new-wrappers": `"error"`,
-    "no-var": `"error"`,
-    "prefer-arrow-callback": `"error"`,
-    "prefer-rest-params": `"error"`,
-    "prefer-template": `"error"`,
-    "@typescript-eslint/ban-ts-comment": `"error"`,
-    "@typescript-eslint/explicit-function-return-type": `"error"`,
-    "@typescript-eslint/method-signature-style": `"error"`,
-    "@typescript-eslint/no-array-constructor": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=6.19.0") ? { "@typescript-eslint/no-array-delete": `"error"` } : {}),
-    "@typescript-eslint/no-base-to-string": `"error"`,
+    "eqeqeq": "error",
+    "no-eval": "error",
+    "no-new-wrappers": "error",
+    "no-var": "error",
+    "prefer-arrow-callback": "error",
+    "prefer-rest-params": "error",
+    "prefer-template": "error",
+    "@typescript-eslint/ban-ts-comment": "error",
+    "@typescript-eslint/explicit-function-return-type": "error",
+    "@typescript-eslint/method-signature-style": "error",
+    "@typescript-eslint/no-array-constructor": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=6.19.0") ? { "@typescript-eslint/no-array-delete": "error" } : {}),
+    "@typescript-eslint/no-base-to-string": "error",
     ...(checkTypescriptEslintVersion(cwd, ">=7.15.0") ? {
-      "@typescript-eslint/no-empty-object-type": `["error", {
-  allowInterfaces: "with-single-extends",
-}]` } : {}),
-    "@typescript-eslint/no-explicit-any": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.70.0") ? { "@typescript-eslint/no-generated-empty-object-type": `"error"` } : {}),
-    "@typescript-eslint/no-implied-eval": `"error"`,
-    "@typescript-eslint/no-invalid-void-type": `"error"`,
-    "@typescript-eslint/no-non-null-assertion": `"error"`,
-    "@typescript-eslint/no-unsafe-argument": `"error"`,
-    "@typescript-eslint/no-unsafe-assignment": `"error"`,
-    "@typescript-eslint/no-unsafe-call": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.73.0") ? { "@typescript-eslint/no-unsafe-class-instance-assignment": `"error"` } : {}),
-    "@typescript-eslint/no-unsafe-declaration-merging": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.71.0") ? { "@typescript-eslint/no-unsafe-enum-assignment": `"error"` } : {}),
-    ...(checkTypescriptEslintVersion(cwd, ">=7.17.0") ? { "@typescript-eslint/no-unsafe-function-type": `"error"` } : {}),
-    "@typescript-eslint/no-unsafe-member-access": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.77.0") ? { "@typescript-eslint/no-unsafe-operand": `"error"` } : {}),
-    "@typescript-eslint/no-unsafe-return": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.15.0") ? { "@typescript-eslint/no-unsafe-type-assertion": `"error"` } : {}),
-    "@typescript-eslint/no-unsafe-unary-minus": `"error"`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.0.0") ? { "@typescript-eslint/no-wrapper-object-types": `"error"` } : {}),
-    "@typescript-eslint/prefer-for-of": `"error"`,
-    "@typescript-eslint/prefer-nullish-coalescing": `"error"`,
-    "@typescript-eslint/prefer-optional-chain": `"error"`,
-    "@typescript-eslint/require-array-sort-compare": `"error"`,
-    "@typescript-eslint/restrict-plus-operands": `["error", {
-  allowAny: false,
-  allowBoolean: false,
-  allowNullish: false,
-  allowNumberAndString: false,
-  allowRegExp: false,
-}]`,
-    "@typescript-eslint/restrict-template-expressions": `["error", {
-  allow: [],
-  allowAny: false,
-  allowBoolean: false,
-  allowNullish: false,
-  allowNumber: false,
-  allowRegExp: false,
-}]`,
-    "@typescript-eslint/strict-boolean-expressions": `["error", {
-  allowNumber: false,
-  allowString: false,
-}]`,
-    ...(checkTypescriptEslintVersion(cwd, ">=8.53.0") ? { "@typescript-eslint/strict-void-return": `"error"` } : {}),
-    "@typescript-eslint/unbound-method": `"error"`,
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": `"error"`,
+      "@typescript-eslint/no-empty-object-type": ["error", {
+        allowInterfaces: "with-single-extends",
+      }],
+    } : {}),
+    "@typescript-eslint/no-explicit-any": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.70.0") ? { "@typescript-eslint/no-generated-empty-object-type": "error" } : {}),
+    "@typescript-eslint/no-implied-eval": "error",
+    "@typescript-eslint/no-invalid-void-type": "error",
+    "@typescript-eslint/no-non-null-assertion": "error",
+    "@typescript-eslint/no-unsafe-argument": "error",
+    "@typescript-eslint/no-unsafe-assignment": "error",
+    "@typescript-eslint/no-unsafe-call": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.73.0") ? { "@typescript-eslint/no-unsafe-class-instance-assignment": "error" } : {}),
+    "@typescript-eslint/no-unsafe-declaration-merging": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.71.0") ? { "@typescript-eslint/no-unsafe-enum-assignment": "error" } : {}),
+    ...(checkTypescriptEslintVersion(cwd, ">=7.17.0") ? { "@typescript-eslint/no-unsafe-function-type": "error" } : {}),
+    "@typescript-eslint/no-unsafe-member-access": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.77.0") ? { "@typescript-eslint/no-unsafe-operand": "error" } : {}),
+    "@typescript-eslint/no-unsafe-return": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.15.0") ? { "@typescript-eslint/no-unsafe-type-assertion": "error" } : {}),
+    "@typescript-eslint/no-unsafe-unary-minus": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.0.0") ? { "@typescript-eslint/no-wrapper-object-types": "error" } : {}),
+    "@typescript-eslint/prefer-for-of": "error",
+    "@typescript-eslint/prefer-nullish-coalescing": "error",
+    "@typescript-eslint/prefer-optional-chain": "error",
+    "@typescript-eslint/require-array-sort-compare": "error",
+    "@typescript-eslint/restrict-plus-operands": ["error", {
+      allowAny: false,
+      allowBoolean: false,
+      allowNullish: false,
+      allowNumberAndString: false,
+      allowRegExp: false,
+    }],
+    "@typescript-eslint/restrict-template-expressions": ["error", {
+      allow: [],
+      allowAny: false,
+      allowBoolean: false,
+      allowNullish: false,
+      allowNumber: false,
+      allowRegExp: false,
+    }],
+    "@typescript-eslint/strict-boolean-expressions": ["error", {
+      allowNumber: false,
+      allowString: false,
+    }],
+    ...(checkTypescriptEslintVersion(cwd, ">=8.53.0") ? { "@typescript-eslint/strict-void-return": "error" } : {}),
+    "@typescript-eslint/unbound-method": "error",
+    "@typescript-eslint/use-unknown-in-catch-callback-variable": "error",
   };
 }
 
@@ -88,35 +92,91 @@ function getProperty(
 }
 
 /**
- * Get the source text of an option already set by the user on a rule, eg. `true` in `["error", { someOption: true }]`
+ * Get the value of a literal in the source code
+ *
+ * @param node - AST node of the value
+ *
+ * @returns The value, or `undefined` if it is not a literal (for example, a variable)
+ */
+function getLiteralValue(node: Node | undefined): unknown {
+
+  if (Node.isStringLiteral(node) || Node.isNoSubstitutionTemplateLiteral(node) || Node.isNumericLiteral(node)
+    || Node.isTrueLiteral(node) || Node.isFalseLiteral(node)) {
+    return node.getLiteralValue();
+  }
+
+  if (Node.isArrayLiteralExpression(node)) {
+    const values = node.getElements().map((element) => getLiteralValue(element));
+    return values.includes(undefined) ? undefined : values;
+  }
+
+  if (Node.isObjectLiteralExpression(node)) {
+    return Object.fromEntries(node.getProperties()
+      .filter((property) => property.isKind(SyntaxKind.PropertyAssignment))
+      .map((property) => {
+        const nameNode = property.getNameNode();
+        return [nameNode.isKind(SyntaxKind.StringLiteral) ? nameNode.getLiteralValue() : nameNode.getText(), getLiteralValue(property.getInitializer())];
+      }));
+  }
+
+  return undefined;
+
+}
+
+/**
+ * Get the options already set by the user on a rule, eg. `{ someOption: true }` in `["error", { someOption: true }]`
  *
  * @param rulesObject - AST object containing the rules
  * @param ruleName - Rule name
- * @param optionName - Option name
  *
- * @returns The source text of the option value, or `undefined` if not set
+ * @returns The options, or `undefined` if there are none
  */
-function getRuleOption(
+function getUserOptions(
   // oxlint-disable-next-line typescript/prefer-readonly-parameter-types
   rulesObject: ObjectLiteralExpression,
   ruleName: string,
-  optionName: string,
-): string | undefined {
-  const optionsObject = getProperty(rulesObject, ruleName)
+): unknown {
+  return getLiteralValue(getProperty(rulesObject, ruleName)
     ?.getLastChildByKind(SyntaxKind.ArrayLiteralExpression)
-    ?.getElements()[1]
-    ?.asKind(SyntaxKind.ObjectLiteralExpression);
-
-  return optionsObject && getProperty(optionsObject, optionName)
-    ?.asKind(SyntaxKind.PropertyAssignment)
-    ?.getInitializer()
-    ?.getText();
+    ?.getElements()[1]);
 }
 
-function formatRuleConfig(ruleConfig: string, quote: string, spaces: number): string {
-  return ruleConfig
-    .replaceAll('"', quote)
-    .replaceAll(/ {2}/gu, "".padStart(spaces));
+function formatPropertyName(name: string, quote: string): string {
+  return /^[a-z_$][\w$]*$/iu.test(name) ? name : `${quote}${name}${quote}`;
+}
+
+function formatValue(value: unknown, quote: string): string {
+
+  if (typeof value === "string") {
+    const doubleQuoted = JSON.stringify(value);
+    return quote === "'" ? `'${doubleQuoted.slice(1, -1).replaceAll(String.raw`\"`, '"').replaceAll("'", String.raw`\'`)}'` : doubleQuoted;
+  }
+
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => formatValue(item, quote)).join(", ")}]`;
+  }
+
+  if (typeof value === "object" && value !== null) {
+    return `{ ${Object.entries(value).map(([name, item]) => `${formatPropertyName(name, quote)}: ${formatValue(item, quote)}`).join(", ")} }`;
+  }
+
+  return String(value);
+
+}
+
+function formatRuleConfig(ruleConfig: RuleConfig, preservedOptions: Readonly<Record<string, unknown>>, quote: string, spaces: number): string {
+
+  const level = formatValue("error", quote);
+  const options = Object.entries({ ...(ruleConfig === "error" ? {} : ruleConfig[1]), ...preservedOptions });
+
+  if (options.length === 0) {
+    return level;
+  }
+
+  const optionsLines = options.map(([name, value]) => `${"".padStart(spaces)}${formatPropertyName(name, quote)}: ${formatValue(value, quote)},\n`);
+
+  return `[${level}, {\n${optionsLines.join("")}}]`;
+
 }
 
 export function enableESLintFlatStrict(cwd: string): boolean {
@@ -272,25 +332,9 @@ export function enableESLintFlatStrict(cwd: string): boolean {
 
     }
 
-    const eslintRules = getEslintRules(cwd);
+    for (const [ruleName, ruleErrorConfig] of Object.entries(getEslintRules(cwd))) {
 
-    /* Only affects the automatic fix, so the user choice is kept */
-    const fixToUnknown = getRuleOption(rulesObject, "@typescript-eslint/no-explicit-any", "fixToUnknown");
-    if (fixToUnknown !== undefined) {
-      eslintRules["@typescript-eslint/no-explicit-any"] = `["error", {
-  fixToUnknown: ${fixToUnknown},
-}]`;
-    }
-
-    /* Stylistic option, so the user choice is kept */
-    const checkIfStatements = getRuleOption(rulesObject, "@typescript-eslint/prefer-optional-chain", "checkIfStatements");
-    if (checkIfStatements !== undefined) {
-      eslintRules["@typescript-eslint/prefer-optional-chain"] = `["error", {
-  checkIfStatements: ${checkIfStatements},
-}]`;
-    }
-
-    for (const [ruleName, ruleErrorConfig] of Object.entries(eslintRules)) {
+      const preservedOptions = getPreservedOptions(ruleName, getUserOptions(rulesObject, ruleName));
 
       const ruleProperty = getProperty(rulesObject, ruleName) ?? rulesObject.addProperty({
         kind: StructureKind.PropertyAssignment,
@@ -299,7 +343,7 @@ export function enableESLintFlatStrict(cwd: string): boolean {
       });
 
       /* Set separately, as `addProperty()` adds an extra indentation level to multi-line values */
-      ruleProperty.getLastChild()?.replaceWithText(formatRuleConfig(ruleErrorConfig, quote, spaces));
+      ruleProperty.getLastChild()?.replaceWithText(formatRuleConfig(ruleErrorConfig, preservedOptions, quote, spaces));
 
     }
 
@@ -323,7 +367,6 @@ export function enableESLintFlatStrict(cwd: string): boolean {
 
           for (const ruleName of angularTemplateRulesNames) {
 
-            const ruleErrorConfig = `"error"`;
             const ruleProperty = getProperty(angularRulesObject, ruleName) ?? angularRulesObject.addProperty({
               kind: StructureKind.PropertyAssignment,
               name: `${quote}${ruleName}${quote}`,
@@ -331,7 +374,7 @@ export function enableESLintFlatStrict(cwd: string): boolean {
             });
 
             /* Set separately, as `addProperty()` adds an extra indentation level to multi-line values */
-            ruleProperty.getLastChild()?.replaceWithText(formatRuleConfig(ruleErrorConfig, quote, spaces));
+            ruleProperty.getLastChild()?.replaceWithText(formatRuleConfig("error", {}, quote, spaces));
 
           }
 
