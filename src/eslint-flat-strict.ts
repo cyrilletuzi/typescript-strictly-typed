@@ -40,6 +40,7 @@ function getEslintRules(cwd: string): Record<string, RuleConfig> {
     ...(checkTypescriptEslintVersion(cwd, ">=8.71.0") ? { "@typescript-eslint/no-unsafe-enum-assignment": "error" } : {}),
     ...(checkTypescriptEslintVersion(cwd, ">=7.17.0") ? { "@typescript-eslint/no-unsafe-function-type": "error" } : {}),
     "@typescript-eslint/no-unsafe-member-access": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.78.0") ? { "@typescript-eslint/no-unsafe-never": "error" } : {}),
     ...(checkTypescriptEslintVersion(cwd, ">=8.77.0") ? { "@typescript-eslint/no-unsafe-operand": "error" } : {}),
     "@typescript-eslint/no-unsafe-return": "error",
     ...(checkTypescriptEslintVersion(cwd, ">=8.15.0") ? { "@typescript-eslint/no-unsafe-type-assertion": "error" } : {}),

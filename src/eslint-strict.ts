@@ -46,6 +46,7 @@ interface ESLintRules {
   readonly "@typescript-eslint/no-unsafe-function-type"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended-type-checked
   readonly "@typescript-eslint/no-unsafe-member-access"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
+  readonly "@typescript-eslint/no-unsafe-never"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/no-unsafe-operand"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   // In recommended-type-checked
   readonly "@typescript-eslint/no-unsafe-return"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -165,6 +166,10 @@ function addTSConfig(
   }
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-unsafe-member-access"], "error");
+
+  if (checkTypescriptEslintVersion(cwd, ">=8.78.0")) {
+    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-unsafe-never"], "error");
+  }
 
   if (checkTypescriptEslintVersion(cwd, ">=8.77.0")) {
     config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/no-unsafe-operand"], "error");
