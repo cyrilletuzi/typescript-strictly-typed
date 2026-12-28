@@ -75,6 +75,7 @@ It modifies these configurations:
   - `@typescript-eslint/prefer-optional-chain`
   - `@typescript-eslint/prefer-promise-reject-errors`
   - `@typescript-eslint/require-array-sort-compare`
+  - `@typescript-eslint/restrict-comparison-operands`
   - `@typescript-eslint/restrict-plus-operands`
   - `@typescript-eslint/restrict-template-expressions`
   - `@typescript-eslint/strict-boolean-expressions`

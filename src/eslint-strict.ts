@@ -63,6 +63,7 @@ interface ESLintRules {
   // In recommended-type-checked
   readonly "@typescript-eslint/prefer-promise-reject-errors"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/require-array-sort-compare"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
+  readonly "@typescript-eslint/restrict-comparison-operands"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-plus-operands"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/restrict-template-expressions"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
   readonly "@typescript-eslint/strict-boolean-expressions"?: ESLintErrorLevel | readonly [ESLintErrorLevel, unknown?];
@@ -209,6 +210,10 @@ function addTSConfig(
   }
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/require-array-sort-compare"], "error");
+
+  if (checkTypescriptEslintVersion(cwd, ">=8.78.0")) {
+    config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/restrict-comparison-operands"], "error");
+  }
 
   config.raw = modifyJSON(config.raw, [...path, "rules", "@typescript-eslint/restrict-plus-operands"], ["error", {
     allowAny: false,

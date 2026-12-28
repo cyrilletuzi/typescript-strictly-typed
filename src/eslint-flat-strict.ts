@@ -57,6 +57,7 @@ function getEslintRules(cwd: string): Record<string, RuleConfig> {
     "@typescript-eslint/prefer-optional-chain": "error",
     ...(checkTypescriptEslintVersion(cwd, ">=6.19.0") ? { "@typescript-eslint/prefer-promise-reject-errors": "error" } : {}),
     "@typescript-eslint/require-array-sort-compare": "error",
+    ...(checkTypescriptEslintVersion(cwd, ">=8.78.0") ? { "@typescript-eslint/restrict-comparison-operands": "error" } : {}),
     "@typescript-eslint/restrict-plus-operands": ["error", {
       allowAny: false,
       allowBoolean: false,
