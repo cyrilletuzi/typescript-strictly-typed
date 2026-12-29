@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.39.0 (2026-12-29)
 
 - feat: add `@typescript-eslint/no-unsafe-never`
 - feat: add `@typescript-eslint/only-throw-error` (disallowing `any` and `unknown`)
